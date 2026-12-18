@@ -1,0 +1,17 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores e ferramentas locais
+.claude/
+.vscode/
+.idea/
+.taste-skill/
+.playwright-mcp/
+
+# Vercel
+.vercel/
+
+# Dependências (caso sejam adicionadas no futuro)
+node_modules/
