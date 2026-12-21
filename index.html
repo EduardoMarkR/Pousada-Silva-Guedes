@@ -178,6 +178,14 @@
 
         <div class="book__wrap">
           <form class="book__form" id="book" novalidate>
+            <div class="book__screen">
+            <div class="wiz" aria-label="Etapas da reserva">
+              <button type="button" class="wiz__tab" data-go="0"><span>1</span>Datas</button>
+              <button type="button" class="wiz__tab" data-go="1"><span>2</span>Hóspedes</button>
+              <button type="button" class="wiz__tab" data-go="2"><span>3</span>Suíte</button>
+              <button type="button" class="wiz__tab" data-go="3"><span>4</span>Seus dados</button>
+            </div>
+            <div class="wiz__body">
             <fieldset class="step">
               <legend><span class="step__n">01</span><span class="step__t">Datas</span><output id="sum-dates" class="step__sum">Escolha a chegada</output></legend>
               <div class="cal" id="cal">
@@ -226,19 +234,40 @@
                 <label class="field"><span>Observações <small>(opcional)</small></span><textarea id="obs" rows="2" placeholder="Horário de chegada, ocasião especial, dúvidas"></textarea></label>
               </div>
             </fieldset>
+            </div>
+            <div class="wiz__nav">
+              <button type="button" class="btn btn--line" id="wiz-back">Voltar</button>
+              <span class="wiz__pos" id="wiz-pos" aria-live="polite">Etapa 1 de 4</span>
+              <button type="button" class="btn" id="wiz-next">Continuar</button>
+            </div>
+            </div>
           </form>
 
           <aside class="summary" aria-labelledby="t-chat">
+            <div class="phone">
+            <div class="phone__status" aria-hidden="true">
+              <span class="phone__time" id="phone-time">9:41</span>
+              <span class="phone__island"></span>
+              <span class="phone__icons"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span>
+            </div>
             <div class="summary__head">
+              <svg class="summary__back" aria-hidden="true"><use href="#i-prev"/></svg>
               <img src="assets/img/logo-silva-guedes.jpg" alt="" width="40" height="40">
-              <span><b id="t-chat">Pousada Silva Guedes</b><small><span class="dot dot--live" aria-hidden="true"></span>Prévia da mensagem no WhatsApp</small></span>
+              <span><b id="t-chat">Pousada Silva Guedes</b><small>online</small></span>
             </div>
             <div class="summary__body">
+              <p class="summary__day" aria-hidden="true">Hoje</p>
               <figure class="summary__card" id="chat-card" hidden>
                 <img id="chat-img" src="data:," alt="">
                 <figcaption id="chat-cap"></figcaption>
               </figure>
               <p class="summary__bubble" id="chat-msg"></p>
+            </div>
+            <div class="phone__input" aria-hidden="true">
+              <span class="phone__field">Mensagem</span>
+              <span class="phone__mic"><svg><use href="#i-mic"/></svg></span>
+            </div>
+            <span class="phone__bar" aria-hidden="true"></span>
             </div>
             <div class="summary__foot">
               <p class="summary__error" id="book-error" role="alert" hidden></p>
@@ -330,6 +359,7 @@
       <symbol id="i-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" d="M5 12h14"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></symbol>
     </defs>
   </svg>

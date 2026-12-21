@@ -83,7 +83,7 @@
       var open = box.hidden; box.hidden = !open;
       pb.setAttribute("aria-expanded", String(open)); pb.textContent = open ? "Ocultar planta" : "Ver planta";
     });
-    $("[data-book]", li).addEventListener("click", function () { choose(s.id, true); });
+    $("[data-book]", li).addEventListener("click", function () { choose(s.id, true); if (typeof goStep === "function") goStep(state.start && state.end ? 2 : 0); });
   });
 
   /* ---------- Fotos + ampliação ---------- */
@@ -278,14 +278,14 @@
     if (nC) hosp += " e " + nC + (nC === 1 ? " criança" : " crianças") + (idades.value.trim() ? " (" + idades.value.trim() + ")" : "");
     var s = SUITES.filter(function (x) { return x.id === state.suite; })[0];
     var nome = $("#nome").value.trim(), obs = $("#obs").value.trim();
-    var out = ["Olá! Vim pelo site e gostaria de fazer uma reserva na Pousada Silva Guedes.", ""];
-    out.push("*Nome:* " + (nome || "…"));
-    out.push("*Chegada:* " + (state.start ? fmtFull(state.start) : "…"));
-    out.push("*Saída:* " + (state.end ? fmtFull(state.end) + " (" + n + (n === 1 ? " noite" : " noites") + ")" : "…"));
-    out.push("*Hóspedes:* " + hosp);
-    out.push("*Suíte:* " + (s ? s.nome : "Gostaria de uma sugestão"));
-    if (obs) out.push("*Observações:* " + obs);
-    out.push("", "Podem confirmar a disponibilidade e o valor?");
+    var out = ["Olá! 👋 Vim pelo site e gostaria de fazer uma reserva na Pousada Silva Guedes.", ""];
+    out.push("👤 *Nome:* " + (nome || "…"));
+    out.push("📅 *Chegada:* " + (state.start ? fmtFull(state.start) : "…"));
+    out.push("📅 *Saída:* " + (state.end ? fmtFull(state.end) + " (" + n + (n === 1 ? " noite" : " noites") + ")" : "…"));
+    out.push("👥 *Hóspedes:* " + hosp);
+    out.push("🛏️ *Suíte:* " + (s ? s.nome : "Gostaria de uma sugestão"));
+    if (obs) out.push("📝 *Observações:* " + obs);
+    out.push("", "Podem confirmar a disponibilidade e o valor? 🙏");
     return out;
   }
   var lastMsg = "";
@@ -314,9 +314,34 @@
     }
   }
 
+  /* Etapas do formulário */
+  var wSteps = $$("#book .step"), wTabs = $$(".wiz__tab"), stepNow = 0;
+  var wBack = $("#wiz-back"), wNext = $("#wiz-next"), wPos = $("#wiz-pos");
+  function goStep(i, focus) {
+    stepNow = Math.max(0, Math.min(wSteps.length - 1, i));
+    wSteps.forEach(function (f, k) { f.hidden = k !== stepNow; });
+    wTabs.forEach(function (t, k) {
+      t.classList.toggle("is-on", k === stepNow);
+      t.classList.toggle("is-done", k < stepNow);
+      if (k === stepNow) t.setAttribute("aria-current", "step"); else t.removeAttribute("aria-current");
+    });
+    wBack.disabled = stepNow === 0;
+    wNext.hidden = stepNow === wSteps.length - 1;
+    wPos.textContent = "Etapa " + (stepNow + 1) + " de " + wSteps.length;
+    if (focus) { var el = $("button:not([disabled]):not(.cal__nav button), input, textarea", wSteps[stepNow]); var d = $('.cal__day[tabindex="0"]', wSteps[stepNow]); (d || el) && (d || el).focus({ preventScroll: true }); }
+  }
+  wTabs.forEach(function (t, k) { t.addEventListener("click", function () { goStep(k, true); }); });
+  wBack.addEventListener("click", function () { goStep(stepNow - 1, true); });
+  wNext.addEventListener("click", function () {
+    clearErr();
+    if (stepNow === 0 && (!state.start || !state.end)) return fail(!state.start ? "Escolha a data de chegada no calendário." : "Escolha a data de saída no calendário.");
+    goStep(stepNow + 1, true);
+  });
+  function stepOf(el) { for (var k = 0; k < wSteps.length; k++) if (wSteps[k].contains(el)) return k; return stepNow; }
+
   var err = $("#book-error");
   function clearErr() { err.hidden = true; }
-  function fail(msg, el) { err.textContent = msg; err.hidden = false; if (el) { el.tagName === "INPUT" && el.setAttribute("aria-invalid", "true"); el.focus(); } }
+  function fail(msg, el) { err.textContent = msg; err.hidden = false; if (el) { goStep(stepOf(el));  el.tagName === "INPUT" && el.setAttribute("aria-invalid", "true"); el.focus(); } }
   $("#book").addEventListener("submit", function (e) {
     e.preventDefault(); clearErr();
     var firstDay = function () { return $('.cal__day[tabindex="0"]', months) || $(".cal__day:not(:disabled)", months); };
@@ -329,6 +354,7 @@
     if (win) { try { win.opener = null; } catch (_) {} } else location.href = url;
   });
   update();
+  goStep(0);
 
   /* ---------- Barra rápida da abertura ---------- */
   var qIn = $("#q-in"), qOut = $("#q-out"), qG = $("#q-guests"), qErr = $("#q-err");
@@ -360,6 +386,7 @@
     adultos.value = g; criancas.value = 0; clamp(adultos); clamp(criancas);
     state.manual = false;
     update();
+    goStep(!a || !b ? 0 : 3);
     $("#reservar").scrollIntoView({ behavior: smooth(), block: "start" });
     setTimeout(function () {
       var target = !a || !b ? $('.cal__day[tabindex="0"]', months) : $("#nome");
@@ -373,4 +400,19 @@
   var fo = new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); }); fabState(); }, { threshold: .05 });
   fo.observe($("#reservar")); fo.observe($(".foot"));
   addEventListener("scroll", fabState, { passive: true }); fabState();
+})();
+
+/* Relógio da tela do celular */
+(function () {
+  var t = document.getElementById("phone-time");
+  if (!t) return;
+  function tick() { var d = new Date(); t.textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  tick(); setInterval(tick, 30000);
+})();
+
+/* Painel da reserva com a mesma altura do celular */
+(function () {
+  var ph = document.querySelector(".phone"), form = document.getElementById("book");
+  if (!ph || !form || !("ResizeObserver" in window)) return;
+  new ResizeObserver(function () { form.style.setProperty("--phone-h", ph.offsetHeight + "px"); }).observe(ph);
 })();
